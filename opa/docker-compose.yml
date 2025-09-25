@@ -1,0 +1,9 @@
+version: "3.8"
+services:
+  opa:
+    image: openpolicyagent/opa:latest
+    command: ["run", "--server", "--addr=:8181", "/policy/policy.rego"]
+    volumes:
+      - ./opa/policy.rego:/policy/policy.rego:ro
+    ports:
+      - "8181:8181"

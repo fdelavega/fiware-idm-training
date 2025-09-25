@@ -8,7 +8,7 @@ cd keycloak
 docker compose up -d
 ```
 
-Access keycloak with admin credentials http://localhost:8080/
+Access keycloak with admin credentials http://host.docker.internal:8080/
 (admin/admin)
 
 Create the realm for the project (test)
@@ -41,11 +41,11 @@ BASIC=$(printf '%s' "m2m-client:${CLIENT_SECRET}" | base64)
 curl -s -X POST \
   -H "Authorization: Basic $BASIC" \
   -d "grant_type=client_credentials" \
-  http://localhost:8080/realms/test/protocol/openid-connect/token | jq .
+  http://host.docker.internal:8080/realms/test/protocol/openid-connect/token | jq .
 ```
 
 Verify the signature
-http://localhost:8080/realms/test/protocol/openid-connect/certs
+http://host.docker.internal:8080/realms/test/protocol/openid-connect/certs
 
 
 ## Direct grant flow
@@ -78,7 +78,7 @@ curl -s -X POST \
   -d "client_id=${CLIENT_ID}" \
   -d "username=${USERNAME}" \
   -d "password=${PASSWORD}" \
-  http://localhost:8080/realms/${REALM}/protocol/openid-connect/token | jq .
+  http://host.docker.internal:8080/realms/${REALM}/protocol/openid-connect/token | jq .
 ```
 
 # Authorization code flow
@@ -114,8 +114,8 @@ Create client
 * Standard Flow: ON
 * Direct Access Grants / Implicit / Device: OFF (for this demo)
 * Proof Key for Code Exchange: Required (S256)
-* Valid Redirect URIs: http://localhost:3000/callback*
-* Web Origins: http://localhost:3000
+* Valid Redirect URIs: http://host.docker.internal:3000/callback*
+* Web Origins: http://host.docker.internal:3000
 
 
 generate Verifier code and challenge code
@@ -138,4 +138,66 @@ Start demo web site
 ```sh
 cd pkce_demo
 npx serve -s . -l 3000
+```
+
+# Authorization with Apisix
+
+Launch apisix and Context broker service
+
+```sh
+cd orion
+docker compose up -d
+cd apisix
+docker compose up -d
+```
+
+Access Apisix admin portal (host.docker.internal:9000 admin/admin)
+
+Create the upstream
+* host.docker.internal:1026
+
+Create initial route
+* Enable openid plugin:
+```
+{
+  "discovery": "http://host.docker.internal:8080/realms/test/.well-known/openid-configuration",
+  "client_id": "direct-client",
+  "client_secret": "",
+  "bearer_only": true,
+  "unauth_action": "deny",
+  "use_jwks": true,
+  "claim_validator": {
+    "audience": {
+      "match_with_client_id": false
+    }
+  },
+  "set_userinfo_header": false
+}
+```
+
+Get an access token from direct client and test a query with and without Authorization header
+
+
+Configure OPA policy with role and client ID
+
+Launch Open Policy Agent
+
+```sh
+cd opa
+docker compose up -d
+```
+
+
+Configure OPA plugin for policy validation
+
+```
+{
+    "host": "http://host.docker.internal:8181",
+    "policy": "apisix/authz",
+    "timeout": 3000,
+    "keepalive": true,
+    "with_route": false,
+    "with_service": false,
+    "with_consumer": false
+}
 ```

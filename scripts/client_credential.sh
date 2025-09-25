@@ -6,4 +6,4 @@ BASIC=$(printf '%s' "m2m-client:${CLIENT_SECRET}" | base64)
 curl -s -X POST \
   -H "Authorization: Basic $BASIC" \
   -d "grant_type=client_credentials" \
-  http://localhost:8080/realms/test/protocol/openid-connect/token | jq .
+  http://host.docker.internal:8080/realms/test/protocol/openid-connect/token | jq .

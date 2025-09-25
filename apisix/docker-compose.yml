@@ -1,0 +1,34 @@
+version: "3.8"
+services:
+  etcd:
+    image: bitnami/etcd:latest
+    environment:
+      - ALLOW_NONE_AUTHENTICATION=yes
+      - ETCD_ADVERTISE_CLIENT_URLS=http://etcd:2379
+      - ETCD_LISTEN_CLIENT_URLS=http://0.0.0.0:2379
+    ports:
+      - "2379:2379"
+
+  apisix:
+    image: apache/apisix:latest
+    depends_on:
+      - etcd
+    volumes:
+      - ./apisix_conf/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+    ports:
+      - "9080:9080"   # APISIX HTTP port
+      - "9443:9443"   # APISIX HTTPS port
+      - "9091:9091"   # APISIX Admin API (keep private!)
+    restart: always
+
+  apisix-dashboard:
+    image: apache/apisix-dashboard:latest
+    depends_on:
+      - apisix
+    environment:
+      - APIX_DASHBOARD_CONF=/usr/local/apisix-dashboard/conf/conf.yaml
+    volumes:
+      - ./dashboard_conf/conf.yaml:/usr/local/apisix-dashboard/conf/conf.yaml:ro
+    ports:
+      - "9000:9000"  # Dashboard UI
+    restart: always

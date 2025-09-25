@@ -9,4 +9,4 @@ curl -s -X POST \
   -d "client_id=${CLIENT_ID}" \
   -d "username=${USERNAME}" \
   -d "password=${PASSWORD}" \
-  http://localhost:8080/realms/${REALM}/protocol/openid-connect/token | jq .
+  http://host.docker.internal:8080/realms/${REALM}/protocol/openid-connect/token | jq .

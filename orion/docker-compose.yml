@@ -1,0 +1,31 @@
+version: "3.8"
+
+services:
+  mongo:
+    image: mongo:6.0
+    container_name: mongo
+    command: ["--bind_ip_all"]
+    restart: unless-stopped
+    ports:
+      - "27017:27017"      # optional, for local tooling
+    volumes:
+      - ./data/mongo:/data/db           # <-- local folder for MongoDB data
+
+  orion:
+    image: fiware/orion:4.0.0
+    container_name: orion
+    depends_on:
+      - mongo
+    environment:
+      - ORION_MONGO_URI=mongodb://mongo:27017/orion
+    command: ["-logLevel", "INFO", "-logDir", "/var/log/contextBroker"]
+    ports:
+      - "1026:1026"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://host.docker.internal:1026/version"]
+      interval: 10s
+      timeout: 2s
+      retries: 12
+    volumes:
+      - ./logs/orion:/var/log/contextBroker   # <-- local folder for Orion logs

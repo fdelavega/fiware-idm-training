@@ -26,7 +26,7 @@ services:
     restart: unless-stopped
     command:
       - start-dev
-      - --hostname=localhost
+      - --hostname=host.docker.internal
       - --hostname-strict=false
       - --metrics-enabled=true
       - --import-realm
@@ -47,7 +47,7 @@ services:
       - ./keycloak_data:/opt/keycloak/data
       - ./keycloak/import:/opt/keycloak/data/import:ro
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health/ready || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS http://host.docker.internal:8080/health/ready || exit 1"]
       interval: 5s
       timeout: 3s
       retries: 30
