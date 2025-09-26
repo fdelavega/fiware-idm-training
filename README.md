@@ -13,8 +13,6 @@ Access keycloak with admin credentials http://host.docker.internal:8080/
 
 Create the realm for the project (test)
 
-Register a user
-
 ## Client credentials flow
 
 The Client Credentials flow is an OAuth2 grant used for machine-to-machine authentication without a user.
@@ -114,7 +112,7 @@ Create client
 * Standard Flow: ON
 * Direct Access Grants / Implicit / Device: OFF (for this demo)
 * Proof Key for Code Exchange: Required (S256)
-* Valid Redirect URIs: http://host.docker.internal:3000/callback*
+* Valid Redirect URIs: http://host.docker.internal:3000/
 * Web Origins: http://host.docker.internal:3000
 
 
